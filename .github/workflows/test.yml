@@ -225,7 +225,7 @@ jobs:
         run: npm ci
 
       - name: Run outline-server tests
-        run: node --test tests/outline-server/works-handlers.test.js
+        run: node --test tests/outline-server/works-handlers.test.js tests/outline-server/scene-documents-wrapper.test.js
 
   book-server-editing-notes-tests:
     name: Book Server Editing Notes Tests

@@ -17,6 +17,7 @@ import { SceneEventsHandlers } from './handlers/scene-events-handlers.js';
 import { BriefHandlers } from './handlers/brief-handlers.js';
 import { StagingHandlers } from './handlers/staging-handlers.js';
 import { SceneStateHandlers } from './handlers/scene-state-handlers.js';
+import { SceneDocumentsHandlers } from './handlers/scene-documents-handlers.js';
 
 class OutlineMCPServer extends BaseMCPServer {
     constructor() {
@@ -30,6 +31,7 @@ class OutlineMCPServer extends BaseMCPServer {
         this.briefHandlers = new BriefHandlers(this.db);
         this.stagingHandlers = new StagingHandlers(this.db);
         this.sceneStateHandlers = new SceneStateHandlers(this.db);
+        this.sceneDocumentsHandlers = new SceneDocumentsHandlers(this.db);
 
         this.tools = this.getTools();
 
@@ -52,7 +54,8 @@ class OutlineMCPServer extends BaseMCPServer {
             ...this.sceneEventsHandlers.getSceneEventsTools(),
             ...this.briefHandlers.getBriefTools(),
             ...this.stagingHandlers.getStagingTools(),
-            ...this.sceneStateHandlers.getSceneStateTools()
+            ...this.sceneStateHandlers.getSceneStateTools(),
+            ...this.sceneDocumentsHandlers.getSceneDocumentsTools()
         ];
     }
 
@@ -100,6 +103,13 @@ class OutlineMCPServer extends BaseMCPServer {
             'record_tracker_change': this.stagingHandlers.handleRecordTrackerChange.bind(this.stagingHandlers),
             'get_tracker_values_at': this.stagingHandlers.handleGetTrackerValuesAt.bind(this.stagingHandlers),
             'get_staged_scene': this.stagingHandlers.handleGetStagedScene.bind(this.stagingHandlers),
+            // scene documents
+            'save_scene_document': this.sceneDocumentsHandlers.handleSaveSceneDocument.bind(this.sceneDocumentsHandlers),
+            'get_scene_document': this.sceneDocumentsHandlers.handleGetSceneDocument.bind(this.sceneDocumentsHandlers),
+            'list_scene_documents': this.sceneDocumentsHandlers.handleListSceneDocuments.bind(this.sceneDocumentsHandlers),
+            'list_scene_document_versions': this.sceneDocumentsHandlers.handleListSceneDocumentVersions.bind(this.sceneDocumentsHandlers),
+            'set_scene_in_database': this.sceneDocumentsHandlers.handleSetSceneInDatabase.bind(this.sceneDocumentsHandlers),
+            'list_database_scenes': this.sceneDocumentsHandlers.handleListDatabaseScenes.bind(this.sceneDocumentsHandlers),
             // scene state notes
             'record_scene_state': this.sceneStateHandlers.handleRecordSceneState.bind(this.sceneStateHandlers),
             'get_scene_state': this.sceneStateHandlers.handleGetSceneState.bind(this.sceneStateHandlers)

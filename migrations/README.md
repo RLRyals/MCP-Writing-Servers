@@ -44,4 +44,5 @@ psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f migrations/023_npe_tables.sql
 - Migrations check the `migrations` table to avoid duplicate application
 - The `init.sql` file includes all migrations for new database installations
 - These standalone files are for updating existing databases
+- **067_scene_documents.sql** - Versioned scene documents (`scene_documents` + append-only `scene_document_versions`: her text, ghost draft, takes, picks/parts, checks, reports, video script, notes, plan) keyed on the outline scene, and the `database_scenes` switch. Additive. Outline-server tools: `save_scene_document`, `get_scene_document`, `list_scene_documents`, `list_scene_document_versions`, `set_scene_in_database`, `list_database_scenes`. Back up before applying.
 - **066_widen_world_text_columns.sql** - (mws-1ut) Widens `world_elements.rarity` and `organizations.status` from VARCHAR(50) to VARCHAR(100). Widen-only, existing rows untouched, idempotent. World-server create/update handlers also reject over-long strings up front with `field: N characters, limit M` (src/shared/field-validation.js).

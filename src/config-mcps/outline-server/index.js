@@ -32,6 +32,8 @@ import { SceneEventsHandlers } from '../../mcps/outline-server/handlers/scene-ev
 import { BriefHandlers } from '../../mcps/outline-server/handlers/brief-handlers.js';
 import { StagingHandlers } from '../../mcps/outline-server/handlers/staging-handlers.js';
 import { stagingToolsSchema } from '../../mcps/outline-server/schemas/staging-tools-schema.js';
+import { SceneDocumentsHandlers } from '../../mcps/outline-server/handlers/scene-documents-handlers.js';
+import { sceneDocumentsToolsSchema } from '../../mcps/outline-server/schemas/scene-documents-tools-schema.js';
 
 class OutlinePhaseMCPServer extends BaseMCPServer {
     constructor() {
@@ -51,6 +53,7 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
         this.sceneEventsHandlers = new SceneEventsHandlers(this.db);
         this.briefHandlers = new BriefHandlers(this.db);
         this.stagingHandlers = new StagingHandlers(this.db);
+        this.sceneDocumentsHandlers = new SceneDocumentsHandlers(this.db);
 
         console.error('[OUTLINE-PHASE] Handlers initialized with shared DB');
     }
@@ -63,7 +66,8 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
             ...evidenceToolsSchema,
             ...sceneEventsToolsSchema,
             ...briefToolsSchema,
-            ...stagingToolsSchema
+            ...stagingToolsSchema,
+            ...sceneDocumentsToolsSchema
         ];
     }
 
@@ -74,6 +78,15 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
             'move_work':                  this.worksHandlers.handleMoveWork.bind(this.worksHandlers),
             'delete_work':                this.worksHandlers.handleDeleteWork.bind(this.worksHandlers),
             'get_outline':                this.worksHandlers.handleGetOutline.bind(this.worksHandlers),
+            'list_work_versions': this.worksHandlers.handleListWorkVersions.bind(this.worksHandlers),
+            'get_work_version': this.worksHandlers.handleGetWorkVersion.bind(this.worksHandlers),
+            'restore_work_version': this.worksHandlers.handleRestoreWorkVersion.bind(this.worksHandlers),
+            'save_scene_document': this.sceneDocumentsHandlers.handleSaveSceneDocument.bind(this.sceneDocumentsHandlers),
+            'get_scene_document': this.sceneDocumentsHandlers.handleGetSceneDocument.bind(this.sceneDocumentsHandlers),
+            'list_scene_documents': this.sceneDocumentsHandlers.handleListSceneDocuments.bind(this.sceneDocumentsHandlers),
+            'list_scene_document_versions': this.sceneDocumentsHandlers.handleListSceneDocumentVersions.bind(this.sceneDocumentsHandlers),
+            'set_scene_in_database': this.sceneDocumentsHandlers.handleSetSceneInDatabase.bind(this.sceneDocumentsHandlers),
+            'list_database_scenes': this.sceneDocumentsHandlers.handleListDatabaseScenes.bind(this.sceneDocumentsHandlers),
             'get_ancestry':               this.worksHandlers.handleGetAncestry.bind(this.worksHandlers),
             'get_works_for_book':         this.worksHandlers.handleGetWorksForBook.bind(this.worksHandlers),
             'list_series_roots':          this.worksHandlers.handleListSeriesRoots.bind(this.worksHandlers),
