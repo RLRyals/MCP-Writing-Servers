@@ -138,6 +138,19 @@ Delete records with soft-delete support.
 }
 ```
 
+## All-tables report (`db_report_all_tables`)
+
+Read-only, no arguments, **not** limited by the table whitelist. Lists every table and view with
+row count, size, newest row date, the migration that created it, the server files that read or
+write it, the tables nothing uses, the empty ones and groups that hold the same kind of thing
+(`config/table-groups.js`). It returns no row contents. Code use covers this server only; the app,
+plugins and web app must be checked before a table is removed.
+
+```bash
+curl -s -X POST localhost:3010/api/tool-call -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"db_report_all_tables","arguments":{}}}'
+```
+
 ## 🔒 Security Architecture
 
 ### Multi-Layer Protection

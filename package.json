@@ -1,6 +1,6 @@
 {
   "name": "@fictionlab/db",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "description": "FictionLab database layer and MCP writing servers",
   "type": "module",
   "exports": {
