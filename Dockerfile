@@ -49,6 +49,9 @@ COPY --from=dependencies /app/node_modules ./node_modules
 # Copy application source code
 COPY package.json package-lock.json ./
 COPY src/ ./src/
+# db_report_all_tables reads these to name the migration that created each table
+COPY migrations/ ./migrations/
+COPY init.sql ./
 
 # Create necessary directories
 RUN mkdir -p /app/data /app/logs
@@ -62,6 +65,8 @@ FROM base AS runtime
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/init.sql ./init.sql
 COPY --from=builder /app/data ./data
 COPY --from=builder /app/logs ./logs
 
