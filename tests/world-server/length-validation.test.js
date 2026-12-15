@@ -19,7 +19,7 @@ function fakeDb() {
 
 const cases = [
     { label: 'create_world_element', Cls: WorldElementHandlers, fn: 'handleCreateWorldElement',
-      base: { series_id: 1, name: 'n', element_type: 'magic_system', description: 'd' }, field: 'rarity', limit: 100 },
+      base: { series_id: 1, name: 'n', element_type: 'magic_system', description: 'd' }, field: 'rarity', limit: 50 },
     { label: 'update_world_element', Cls: WorldElementHandlers, fn: 'handleUpdateWorldElement',
       base: { element_id: 1 }, field: 'element_type', limit: 100 },
     { label: 'create_location', Cls: LocationHandlers, fn: 'handleCreateLocation',
@@ -27,7 +27,7 @@ const cases = [
     { label: 'update_location', Cls: LocationHandlers, fn: 'handleUpdateLocation',
       base: { location_id: 1 }, field: 'terrain', limit: 100 },
     { label: 'create_organization', Cls: OrganizationHandlers, fn: 'handleCreateOrganization',
-      base: { series_id: 1, name: 'n', organization_type: 'guild', description: 'd' }, field: 'status', limit: 100 },
+      base: { series_id: 1, name: 'n', organization_type: 'guild', description: 'd' }, field: 'status', limit: 50 },
     { label: 'update_organization', Cls: OrganizationHandlers, fn: 'handleUpdateOrganization',
       base: { organization_id: 1 }, field: 'organization_type', limit: 100 }
 ];
@@ -61,7 +61,7 @@ describe('create_world_element', () => {
                 series_id: 1, name: 'Ember Rite', element_type: 'magic_system', description: 'd',
                 rarity: 'Extremely rare; '.padEnd(212, 'a')
             }),
-            /rarity: 212 characters, limit 100/
+            /rarity: 212 characters, limit 50 \(use one short word, for example common or rare\)/
         );
     });
 });
