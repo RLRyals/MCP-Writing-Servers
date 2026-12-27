@@ -21,4 +21,8 @@ BEGIN
     ELSE
         RAISE NOTICE 'available_nodes column already exists in fictionlab.active_workflows';
     END IF;
+
+    -- Record the migration so it is not run again
+    INSERT INTO migrations (filename) VALUES ('035_add_available_nodes.sql')
+    ON CONFLICT (filename) DO NOTHING;
 END $$;
