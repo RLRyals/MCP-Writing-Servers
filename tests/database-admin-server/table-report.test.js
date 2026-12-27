@@ -2,8 +2,10 @@
 // itself runs when MWS_TEST_PG_URL points at a DISPOSABLE Postgres.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
-import { sqlUse, codeUse, loadServerCode, loadCreators } from '../../src/mcps/database-admin-server/utils/table-usage.js';
+import { sqlUse, codeUse, loadServerCode, loadCreators, REPO_ROOT } from '../../src/mcps/database-admin-server/utils/table-usage.js';
 import { TableReportHandlers } from '../../src/mcps/database-admin-server/handlers/table-report-handlers.js';
+import { loadNamedTables, readmeTables } from '../../src/mcps/database-admin-server/utils/named-tables.js';
+import { words } from '../../src/mcps/database-admin-server/utils/table-matching.js';
 import { pgUrl, createThrowawayDb } from '../helpers/throwaway-db.js';
 
 describe('table usage scan', () => {
@@ -38,6 +40,25 @@ describe('table usage scan', () => {
         const use = codeUse(loadServerCode(), 'public', 'chapter_scenes');
         assert.ok(use.read_by.length > 0);
         assert.ok(use.written_by.length > 0);
+    });
+});
+
+describe('names and words', () => {
+    it('folds plurals', () => {
+        assert.deepStrictEqual(words('editing_notes Scene_Histories status analysis series statuses'), ['editing', 'note', 'scene', 'history', 'status', 'analysis', 'series', 'status']);
+    });
+
+    it('reads only the README whitelist section', () => {
+        const text = '`not_me`\r\n### Whitelisted Tables\r\n**A:**\r\n- `authors`, `exports`\r\n### Next\r\n`nor_me`';
+        assert.deepStrictEqual(readmeTables(text), ['authors', 'exports']);
+    });
+
+    it('collects the hand-listed names with where each is listed', () => {
+        const { names, unread } = loadNamedTables(REPO_ROOT);
+        assert.deepStrictEqual(unread, []);
+        const entry = names.find(n => n.name === 'character_timeline_events');
+        assert.ok(entry.named_in.some(w => w.startsWith('utils/access-control.js')));
+        assert.ok(entry.named_in.includes('README.md (Whitelisted Tables)'));
     });
 });
 
@@ -93,10 +114,41 @@ describe('db_report_all_tables', { skip: !pgUrl && 'MWS_TEST_PG_URL not set (no 
         assert.ok(report.summary.not_created_by_this_server.includes('hand_made'));
     });
 
-    it('groups tables that hold the same kind of thing', () => {
+    it('builds groups only from tables that exist, and says how', () => {
         const groups = report.summary.same_kind_groups;
-        assert.ok(groups.some(g => g.kind === 'Record of which migrations have run') || !byName.has('schema_migrations'));
+        for (const g of groups) {
+            assert.ok(g.formed_by, g.kind);
+            assert.ok(g.tables.length > 1, g.kind);
+            for (const name of g.tables) assert.strictEqual(byName.get(name)?.type, 'table', `${g.kind}: ${name}`);
+        }
         assert.ok(groups.some(g => g.kind === 'Same table name in two places: books' && g.tables.includes('other.books')));
+        const notes = groups.find(g => g.kind === 'Named with "note"');
+        assert.ok(notes.tables.includes('editing_notes') && !notes.tables.includes('hand_made'));
+    });
+
+    it('reports names listed in code that have no table', () => {
+        const missing = report.summary.named_in_code_no_such_table.map(n => n.name);
+        assert.ok(missing.includes('character_timeline_events'));
+        assert.ok(missing.includes('exports'));
+        assert.ok(!missing.includes('authors'));
+        for (const name of missing) assert.ok(!byName.has(name), name);
+    });
+
+    it('answers whether a place for something already exists', async () => {
+        const handlers = new TableReportHandlers(wrap(db.client));
+        const found = await handlers.handleReportAllTables({ looking_for: 'editing notes zzznothing' });
+        assert.strictEqual(found.success, true, found.error);
+        assert.strictEqual(found.matches[0].name, 'editing_notes');
+        assert.ok(found.matches[0].columns.length > 0);
+        assert.ok([...found.matches.map(m => m.name), ...found.more_matches].includes('hand_made'), 'column-only match');
+        const byColumn = await handlers.handleReportAllTables({ looking_for: 'note' });
+        assert.ok(byColumn.match_count > byColumn.matches.length);
+        assert.strictEqual(byColumn.match_count, byColumn.matches.length + byColumn.more_matches.length);
+        assert.deepStrictEqual(found.words_not_found, ['zzznothing']);
+        assert.ok(!JSON.stringify(found).includes('secret row text'));
+
+        const empty = await handlers.handleReportAllTables({ looking_for: '  ' });
+        assert.strictEqual(empty.success, false);
     });
 
     it('returns no row contents and leaves the session writable afterwards', async () => {

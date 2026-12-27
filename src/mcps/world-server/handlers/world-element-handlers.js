@@ -63,7 +63,7 @@ export class WorldElementHandlers {
                         },
                         rarity: {
                             type: 'string',
-                            description: 'How common or rare this element is (common, uncommon, rare, legendary)'
+                            description: 'One short word, max 50 characters: common, uncommon, rare, legendary'
                         },
                         cultural_impact: {
                             type: 'string',
@@ -119,7 +119,7 @@ export class WorldElementHandlers {
                         },
                         rarity: {
                             type: 'string',
-                            description: 'Rarity level'
+                            description: 'Rarity level: one short word, max 50 characters (common, rare)'
                         },
                         cultural_impact: {
                             type: 'string',

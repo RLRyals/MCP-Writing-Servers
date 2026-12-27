@@ -77,6 +77,43 @@ jobs:
           echo "✅ Tests completed successfully"
           echo "📊 Coverage goal: 90%+"
 
+  migration-tests:
+    name: Migration Tests
+    runs-on: ubuntu-latest
+    # bead mws-mq9: data-safety guard plus the data-survival tests, which need a
+    # disposable Postgres (each test creates and drops its own database).
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run migration tests
+        env:
+          MWS_TEST_PG_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: node --test tests/migrations/*.test.js
+
   kanban-github-sync-tests:
     name: Kanban GitHub Sync Poller Tests
     runs-on: ubuntu-latest

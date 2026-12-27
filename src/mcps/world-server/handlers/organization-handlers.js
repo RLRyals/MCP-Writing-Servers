@@ -63,7 +63,7 @@ export class OrganizationHandlers {
                         },
                         status: {
                             type: 'string',
-                            description: 'Current status: active, disbanded, weakened, growing, unknown'
+                            description: 'One short word, max 50 characters: active, disbanded, weakened, growing, unknown'
                         }
                     },
                     required: ['series_id', 'name', 'organization_type', 'description']

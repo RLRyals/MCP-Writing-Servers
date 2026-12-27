@@ -2,6 +2,13 @@
 
 This directory contains standalone SQL migration files that can be applied to existing databases.
 
+## Before Adding or Changing a Table
+
+Reuse an existing table unless none fits. Ask the running database first: call
+`db_report_all_tables` (database-admin server, port 3010) with
+`{"looking_for": "<words for what you want to store>"}`, and say in the PR which existing tables you
+checked and why they do not fit.
+
 ## How to Apply Migrations
 
 ### Using psql
@@ -44,4 +51,4 @@ psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f migrations/023_npe_tables.sql
 - Migrations check the `migrations` table to avoid duplicate application
 - The `init.sql` file includes all migrations for new database installations
 - These standalone files are for updating existing databases
-- **066_widen_world_text_columns.sql** - (mws-1ut) Widens `world_elements.rarity` and `organizations.status` from VARCHAR(50) to VARCHAR(100). Widen-only, existing rows untouched, idempotent. World-server create/update handlers also reject over-long strings up front with `field: N characters, limit M` (src/shared/field-validation.js).
+- **066_widen_world_text_columns.sql** - (mws-mq9) Changes no schema; kept so the filename stays recorded. `world_elements.rarity` and `organizations.status` are VARCHAR(50). World-server create/update handlers reject over-long strings up front with `field: N characters, limit M` (src/shared/field-validation.js).

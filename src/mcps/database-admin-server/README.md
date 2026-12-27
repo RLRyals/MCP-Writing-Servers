@@ -140,15 +140,24 @@ Delete records with soft-delete support.
 
 ## All-tables report (`db_report_all_tables`)
 
-Read-only, no arguments, **not** limited by the table whitelist. Lists every table and view with
-row count, size, newest row date, the migration that created it, the server files that read or
-write it, the tables nothing uses, the empty ones and groups that hold the same kind of thing
-(`config/table-groups.js`). It returns no row contents. Code use covers this server only; the app,
-plugins and web app must be checked before a table is removed.
+**Call it before writing a migration that adds or changes a table.** It is read-only, **not**
+limited by the table whitelist and returns no row contents.
+
+- `{"looking_for": "scene notes"}` answers "does a place for this already exist?": the tables whose
+  name, column names or database comments use those words (best first, with their columns, row
+  counts and the code that uses them). No match is not proof that nothing fits; try other words.
+- No arguments: every table and view with row count, size, newest row date, the migration that
+  created it and the server files that read or write it; the tables nothing uses and the empty ones;
+  groups built from the live database (shared name word, same name in two schemas, mostly the same
+  columns; each says how it was formed); and names listed in the access lists or this README that
+  have no table.
+
+Code use covers this server only; the app, plugins and web app must be checked before a table is
+removed.
 
 ```bash
 curl -s -X POST localhost:3010/api/tool-call -H "content-type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"db_report_all_tables","arguments":{}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"db_report_all_tables","arguments":{"looking_for":"scene notes"}}}'
 ```
 
 ## 🔒 Security Architecture

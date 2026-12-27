@@ -1,11 +1,13 @@
-// db_report_all_tables (mws-b7x): every relation in the database, what uses it,
-// what is empty and what looks like a second home for the same thing.
+// db_report_all_tables (mws-b7x): for an agent about to add or change a table --
+// every relation in the database, what uses it, what is empty and what already
+// holds the same kind of thing.
 // Deliberately not limited by the access-control whitelist, so it returns only
 // names, counts, sizes and dates -- never row contents.
 
 import { tableReportToolsSchema } from '../schemas/table-report-tools-schema.js';
-import { TABLE_GROUPS } from '../config/table-groups.js';
 import { REPO_ROOT, loadServerCode, loadCreators, codeUse, sqlUse } from '../utils/table-usage.js';
+import { loadNamedTables } from '../utils/named-tables.js';
+import { nameGroups, searchTables, words } from '../utils/table-matching.js';
 
 const NOT_SYSTEM = `n.nspname NOT LIKE 'pg\\_%' AND n.nspname <> 'information_schema'`;
 
@@ -19,7 +21,7 @@ const CAVEATS = [
     'Code use covers this writing server only. The FictionLab app, its plugins and the web app can also use a table; check them before removing one.',
     'Every table can also be reached by hand through the generic db_* admin tools if it is on their allowed list; that is not counted as use.',
     'The newest row date comes from the date columns in the table. Deleted rows and tables without a date column leave no trace.',
-    'The same-kind groups are things to compare, not proof of a duplicate.'
+    'The same-kind groups are formed mechanically from names and columns (see formed_by). They are things to compare, not proof of a duplicate, and two tables can hold the same thing without being grouped.'
 ];
 
 const quote = ident => `"${ident.replace(/"/g, '""')}"`;
@@ -35,12 +37,17 @@ export class TableReportHandlers {
         return tableReportToolsSchema;
     }
 
-    async handleReportAllTables() {
+    async handleReportAllTables(args = {}) {
         try {
+            const lookingFor = args?.looking_for;
+            if (lookingFor !== undefined && (typeof lookingFor !== 'string' || !words(lookingFor).length)) {
+                throw new Error('looking_for must be one or more words, e.g. "scene notes"');
+            }
             const sources = loadServerCode(this.root);
             const { creators, migrationsFound } = loadCreators(this.root, sources);
             const live = await this.db.transaction(client => this._readDatabase(client));
-            return this._build(live, sources, creators, migrationsFound);
+            const report = this._build(live, sources, creators, migrationsFound);
+            return lookingFor === undefined ? report : searchTables(report, live.relations, lookingFor);
         } catch (error) {
             console.error('[TABLE-REPORT] Error:', error);
             return { success: false, error: error.message };
@@ -54,7 +61,12 @@ export class TableReportHandlers {
             SELECT c.oid::int AS oid, n.nspname AS schema, c.relname AS name, c.relkind AS relkind,
                    pg_total_relation_size(c.oid)::bigint AS size_bytes,
                    (s.n_tup_ins + s.n_tup_upd + s.n_tup_del)::bigint AS writes,
-                   (SELECT json_agg(a.attname ORDER BY a.attnum) FROM pg_attribute a
+                   obj_description(c.oid, 'pg_class') AS comment,
+                   (SELECT json_agg(json_build_object('name', a.attname,
+                                                      'type', format_type(a.atttypid, a.atttypmod),
+                                                      'comment', col_description(a.attrelid, a.attnum))
+                                    ORDER BY a.attnum)
+                      FROM pg_attribute a
                      WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped) AS columns,
                    (SELECT json_agg(a.attname) FROM pg_attribute a
                      WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
@@ -157,6 +169,9 @@ export class TableReportHandlers {
         const listed = relations.filter(r => ['public', 'fictionlab'].includes(r.schema)
             && !r.name.startsWith('pg_') && !r.name.startsWith('sql_') && ['r', 'p', 'v', 'f'].includes(r.relkind));
 
+        const named = loadNamedTables(this.root);
+        const present = new Set(tables.map(t => t.name));
+
         return {
             success: true,
             generated_at: new Date().toISOString(),
@@ -173,44 +188,15 @@ export class TableReportHandlers {
                 empty: names(t => t.type === 'table' && t.row_count === 0),
                 could_not_count: names(t => t.row_count === null),
                 not_created_by_this_server: migrationsFound ? names(t => t.created_by === 'not created by this server') : [],
-                same_kind_groups: this._groups(relations, tables)
+                same_kind_groups: nameGroups(tables, relations),
+                named_in_code_no_such_table: named.names.filter(n => !present.has(n.name))
             },
-            caveats: migrationsFound ? CAVEATS
-                : ['The migration files are not installed with this server, so "created by" is incomplete.', ...CAVEATS],
+            caveats: [
+                ...(migrationsFound ? [] : ['The migration files are not installed with this server, so "created by" is incomplete.']),
+                ...named.unread.map(f => `${f} could not be read, so table names listed only there were not checked.`),
+                ...CAVEATS
+            ],
             tables
         };
-    }
-
-    // Hand-listed groups, plus one table name living in two schemas and tables
-    // whose columns are mostly the same.
-    _groups(relations, tables) {
-        const present = new Set(tables.map(t => t.name));
-        const groups = TABLE_GROUPS
-            .map(g => ({ kind: g.kind, tables: g.tables.filter(t => present.has(t)) }))
-            .filter(g => g.tables.length > 1);
-
-        const real = relations.filter(r => KINDS[r.relkind] === 'table');
-        const sameName = new Map();
-        for (const r of real) {
-            sameName.set(r.name, [...(sameName.get(r.name) || []), display(r.schema, r.name)]);
-        }
-        for (const [name, list] of sameName) {
-            if (list.length > 1) groups.push({ kind: `Same table name in two places: ${name}`, tables: list });
-        }
-
-        const bookkeeping = new Set(['id', 'created_at', 'updated_at']);
-        const columns = real.map(r => ({
-            name: display(r.schema, r.name),
-            set: new Set((r.columns || []).filter(c => !bookkeeping.has(c)))
-        }));
-        columns.forEach((a, i) => {
-            for (const b of columns.slice(i + 1)) {
-                const shared = [...a.set].filter(c => b.set.has(c)).length;
-                if (shared >= 4 && shared / (a.set.size + b.set.size - shared) >= 0.6) {
-                    groups.push({ kind: `Mostly the same columns (${shared} shared)`, tables: [a.name, b.name] });
-                }
-            }
-        });
-        return groups;
     }
 }
