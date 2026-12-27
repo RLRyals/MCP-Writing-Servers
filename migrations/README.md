@@ -2,6 +2,13 @@
 
 This directory contains standalone SQL migration files that can be applied to existing databases.
 
+## Before Adding or Changing a Table
+
+Reuse an existing table unless none fits. Ask the running database first: call
+`db_report_all_tables` (database-admin server, port 3010) with
+`{"looking_for": "<words for what you want to store>"}`, and say in the PR which existing tables you
+checked and why they do not fit.
+
 ## How to Apply Migrations
 
 ### Using psql

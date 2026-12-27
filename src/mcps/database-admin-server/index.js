@@ -18,6 +18,7 @@ import { BatchHandlers } from './handlers/batch-handlers.js';
 import { SchemaHandlers } from './handlers/schema-handlers.js';
 import { AuditHandlers } from './handlers/audit-handlers.js';
 import { BackupHandlers } from './handlers/backup-handlers.js';
+import { TableReportHandlers } from './handlers/table-report-handlers.js';
 
 class DatabaseAdminMCPServer extends BaseMCPServer {
     constructor() {
@@ -29,6 +30,7 @@ class DatabaseAdminMCPServer extends BaseMCPServer {
         this.schemaHandlers = new SchemaHandlers(this.db);
         this.auditHandlers = new AuditHandlers(this.db);
         this.backupHandlers = new BackupHandlers(this.db);
+        this.tableReportHandlers = new TableReportHandlers(this.db);
 
         // Initialize tools after base constructor
         this.tools = this.getTools();
@@ -75,7 +77,8 @@ class DatabaseAdminMCPServer extends BaseMCPServer {
         const schemaTools = this.schemaHandlers.getSchemaTools();
         const auditTools = this.auditHandlers.getAuditTools();
         const backupTools = this.backupHandlers.getBackupTools();
-        return [...databaseTools, ...batchTools, ...schemaTools, ...auditTools, ...backupTools];
+        const reportTools = this.tableReportHandlers.getTableReportTools();
+        return [...databaseTools, ...batchTools, ...schemaTools, ...auditTools, ...backupTools, ...reportTools];
     }
 
     getToolHandler(toolName) {
@@ -94,6 +97,7 @@ class DatabaseAdminMCPServer extends BaseMCPServer {
             'db_list_tables': this.schemaHandlers.handleListTables.bind(this.schemaHandlers),
             'db_get_relationships': this.schemaHandlers.handleGetRelationships.bind(this.schemaHandlers),
             'db_list_table_columns': this.schemaHandlers.handleListTableColumns.bind(this.schemaHandlers),
+            'db_report_all_tables': this.tableReportHandlers.handleReportAllTables.bind(this.tableReportHandlers),
             // Audit tools
             'db_query_audit_logs': this.auditHandlers.handleQueryAuditLogs.bind(this.auditHandlers),
             'db_get_audit_summary': this.auditHandlers.handleGetAuditSummary.bind(this.auditHandlers),
