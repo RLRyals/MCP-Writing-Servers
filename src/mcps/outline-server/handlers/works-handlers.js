@@ -328,7 +328,7 @@ export class WorksHandlers {
                 `Deleted [${w.work_type}#${w.id}] ${w.title ?? '(untitled)'} and all descendants (cascade).`
             }] };
         } catch (err) {
-            if (err.code === '23503' && /scene_documents|database_scenes/.test(err.constraint || '')) {
+            if (err.code === '23503' && /scene_documents|outline_scene_saved_work/.test(err.constraint || '')) {
                 throw new Error('delete_work refused: a scene under this work holds saved text or notes in the database. Use update_work with status="abandoned" instead.');
             }
             throw new Error(`delete_work failed: ${err.message}`);

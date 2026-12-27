@@ -104,6 +104,7 @@ class OutlineMCPServer extends BaseMCPServer {
             'get_tracker_values_at': this.stagingHandlers.handleGetTrackerValuesAt.bind(this.stagingHandlers),
             'get_staged_scene': this.stagingHandlers.handleGetStagedScene.bind(this.stagingHandlers),
             // scene documents
+            'open_work_scene': this.sceneDocumentsHandlers.handleOpenWorkScene.bind(this.sceneDocumentsHandlers),
             'save_scene_document': this.sceneDocumentsHandlers.handleSaveSceneDocument.bind(this.sceneDocumentsHandlers),
             'get_scene_document': this.sceneDocumentsHandlers.handleGetSceneDocument.bind(this.sceneDocumentsHandlers),
             'list_scene_documents': this.sceneDocumentsHandlers.handleListSceneDocuments.bind(this.sceneDocumentsHandlers),

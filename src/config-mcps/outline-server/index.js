@@ -34,6 +34,10 @@ import { StagingHandlers } from '../../mcps/outline-server/handlers/staging-hand
 import { stagingToolsSchema } from '../../mcps/outline-server/schemas/staging-tools-schema.js';
 import { SceneDocumentsHandlers } from '../../mcps/outline-server/handlers/scene-documents-handlers.js';
 import { sceneDocumentsToolsSchema } from '../../mcps/outline-server/schemas/scene-documents-tools-schema.js';
+import { SceneHandlers } from '../../mcps/book-server/handlers/scene-handlers.js';
+import { sceneWritingSchemas } from '../../mcps/book-server/schemas/scene-writing-schemas.js';
+import { EditingNotesHandlers } from '../../mcps/book-server/handlers/editing-notes-handlers.js';
+import { editingNotesSchemas } from '../../mcps/book-server/schemas/editing-notes-schemas.js';
 
 class OutlinePhaseMCPServer extends BaseMCPServer {
     constructor() {
@@ -54,6 +58,8 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
         this.briefHandlers = new BriefHandlers(this.db);
         this.stagingHandlers = new StagingHandlers(this.db);
         this.sceneDocumentsHandlers = new SceneDocumentsHandlers(this.db);
+        this.sceneHandlers = new SceneHandlers(this.db);
+        this.editingNotesHandlers = new EditingNotesHandlers(this.db);
 
         console.error('[OUTLINE-PHASE] Handlers initialized with shared DB');
     }
@@ -67,7 +73,17 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
             ...sceneEventsToolsSchema,
             ...briefToolsSchema,
             ...stagingToolsSchema,
-            ...sceneDocumentsToolsSchema
+            ...sceneDocumentsToolsSchema,
+            // Her text and notes live in the book-server's tables; served here so
+            // HTTP callers reach them (the book-server itself is stdio only).
+            sceneWritingSchemas.get_scene,
+            sceneWritingSchemas.update_scene,
+            sceneWritingSchemas.list_scene_versions,
+            sceneWritingSchemas.get_scene_version,
+            sceneWritingSchemas.restore_scene_version,
+            editingNotesSchemas.add_editing_note,
+            editingNotesSchemas.get_editing_notes,
+            editingNotesSchemas.update_editing_note_status
         ];
     }
 
@@ -81,6 +97,15 @@ class OutlinePhaseMCPServer extends BaseMCPServer {
             'list_work_versions': this.worksHandlers.handleListWorkVersions.bind(this.worksHandlers),
             'get_work_version': this.worksHandlers.handleGetWorkVersion.bind(this.worksHandlers),
             'restore_work_version': this.worksHandlers.handleRestoreWorkVersion.bind(this.worksHandlers),
+            'open_work_scene': this.sceneDocumentsHandlers.handleOpenWorkScene.bind(this.sceneDocumentsHandlers),
+            'get_scene': this.sceneHandlers.handleGetScene.bind(this.sceneHandlers),
+            'update_scene': this.sceneHandlers.handleUpdateScene.bind(this.sceneHandlers),
+            'list_scene_versions': this.sceneHandlers.handleListSceneVersions.bind(this.sceneHandlers),
+            'get_scene_version': this.sceneHandlers.handleGetSceneVersion.bind(this.sceneHandlers),
+            'restore_scene_version': this.sceneHandlers.handleRestoreSceneVersion.bind(this.sceneHandlers),
+            'add_editing_note': this.editingNotesHandlers.handleAddEditingNote.bind(this.editingNotesHandlers),
+            'get_editing_notes': this.editingNotesHandlers.handleGetEditingNotes.bind(this.editingNotesHandlers),
+            'update_editing_note_status': this.editingNotesHandlers.handleUpdateEditingNoteStatus.bind(this.editingNotesHandlers),
             'save_scene_document': this.sceneDocumentsHandlers.handleSaveSceneDocument.bind(this.sceneDocumentsHandlers),
             'get_scene_document': this.sceneDocumentsHandlers.handleGetSceneDocument.bind(this.sceneDocumentsHandlers),
             'list_scene_documents': this.sceneDocumentsHandlers.handleListSceneDocuments.bind(this.sceneDocumentsHandlers),

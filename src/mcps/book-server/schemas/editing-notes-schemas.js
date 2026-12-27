@@ -5,13 +5,17 @@
 export const editingNotesSchemas = {
     add_editing_note: {
         name: 'add_editing_note',
-        description: 'Add a line-level editing note to a chapter draft (the line, why it needs fixing, how to fix it). Quote-anchored so the note survives re-drafts.',
+        description: 'Add a line-level editing note to a chapter draft (the line, why it needs fixing, how to fix it), or a note on a scene (scene_id; line_quote optional, for a note about the whole scene). Quote-anchored so the note survives re-drafts.',
         inputSchema: {
             type: 'object',
             properties: {
                 chapter_id: {
                     type: 'integer',
-                    description: 'Chapter ID'
+                    description: 'Chapter ID (omit for a scene note)'
+                },
+                scene_id: {
+                    type: 'integer',
+                    description: 'Scene ID (chapter_scenes), for a note on a scene'
                 },
                 draft_number: {
                     type: 'integer',
@@ -30,7 +34,7 @@ export const editingNotesSchemas = {
                     description: 'How to fix it'
                 }
             },
-            required: ['chapter_id', 'draft_number', 'line_quote', 'reason']
+            required: ['reason']
         }
     },
 
@@ -60,13 +64,17 @@ export const editingNotesSchemas = {
 
     get_editing_notes: {
         name: 'get_editing_notes',
-        description: 'Get editing notes for a chapter, optionally filtered to a specific draft. The fix-pass reads this as its worklist.',
+        description: 'Get editing notes for a chapter (chapter_id) or a scene (scene_id), optionally filtered to a specific draft. The fix-pass reads this as its worklist.',
         inputSchema: {
             type: 'object',
             properties: {
                 chapter_id: {
                     type: 'integer',
                     description: 'Chapter ID'
+                },
+                scene_id: {
+                    type: 'integer',
+                    description: 'Scene ID; give this or chapter_id'
                 },
                 draft_number: {
                     type: 'integer',
@@ -78,7 +86,7 @@ export const editingNotesSchemas = {
                     description: 'Filter by status'
                 }
             },
-            required: ['chapter_id']
+            required: []
         }
     },
 
