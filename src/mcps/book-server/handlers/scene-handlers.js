@@ -204,7 +204,10 @@ export class SceneHandlers {
             if (expected_updated_at) {
                 paramCount++;
                 query += ` AND date_trunc('milliseconds', updated_at) = date_trunc('milliseconds', $${paramCount}::timestamp)`;
-                params.push(expected_updated_at);
+                // updated_at has no time zone and pg reads it as local time, so
+                // hand it back as a Date: the string's "Z" would shift it on any
+                // host that is not on UTC.
+                params.push(new Date(expected_updated_at));
             }
 
             query += ' RETURNING *';
@@ -283,8 +286,8 @@ export class SceneHandlers {
                 SELECT s.*, c.chapter_number, c.title as chapter_title,
                     b.title as book_title, ch.name as pov_character_name
                 FROM chapter_scenes s
-                JOIN chapters c ON s.chapter_id = c.id
-                JOIN books b ON c.book_id = b.id
+                LEFT JOIN chapters c ON s.chapter_id = c.id
+                LEFT JOIN books b ON c.book_id = b.id
                 LEFT JOIN characters ch ON s.pov_character_id = ch.id
                 WHERE s.id = $1
             `;

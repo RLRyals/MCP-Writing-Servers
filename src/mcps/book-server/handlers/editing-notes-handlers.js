@@ -21,24 +21,33 @@ export class EditingNotesHandlers {
 
     async handleAddEditingNote(args) {
         try {
-            const { chapter_id, draft_number, line_quote, reason, suggested_fix } = args;
+            const { chapter_id, scene_id, draft_number, line_quote, reason, suggested_fix } = args;
+            if (!chapter_id && !scene_id) {
+                throw new Error('Give chapter_id, or scene_id for a note on a scene.');
+            }
+            if (!scene_id && (draft_number === undefined || !line_quote)) {
+                throw new Error('A chapter note needs draft_number and line_quote.');
+            }
 
             const query = `
                 INSERT INTO editing_notes (
-                    chapter_id, draft_number, line_quote, reason, suggested_fix
+                    chapter_id, draft_number, line_quote, reason, suggested_fix, scene_id
                 )
-                VALUES ($1, $2, $3, $4, $5)
+                VALUES ($1, $2, $3, $4, $5, $6)
                 RETURNING *
             `;
 
             const result = await this.db.query(query, [
-                chapter_id, draft_number, line_quote, reason, suggested_fix || null
+                chapter_id || null, draft_number ?? 0, line_quote || null, reason, suggested_fix || null,
+                scene_id || null
             ]);
 
             return { note: result.rows[0] };
         } catch (error) {
             if (error.code === '23503') { // Foreign key violation
-                throw new Error(`Invalid chapter_id: Chapter ${args.chapter_id} not found`);
+                throw new Error(args.scene_id
+                    ? `Invalid scene_id: Scene ${args.scene_id} not found`
+                    : `Invalid chapter_id: Chapter ${args.chapter_id} not found`);
             }
             throw new Error(`Failed to add editing note: ${error.message}`);
         }
@@ -75,13 +84,16 @@ export class EditingNotesHandlers {
 
     async handleGetEditingNotes(args) {
         try {
-            const { chapter_id, draft_number, status } = args;
+            const { chapter_id, scene_id, draft_number, status } = args;
+            if (!chapter_id && !scene_id) {
+                throw new Error('Give chapter_id or scene_id.');
+            }
 
             let query = `
                 SELECT * FROM editing_notes
-                WHERE chapter_id = $1
+                WHERE ${scene_id ? 'scene_id' : 'chapter_id'} = $1
             `;
-            const params = [chapter_id];
+            const params = [scene_id || chapter_id];
             let paramCount = 1;
 
             if (draft_number !== undefined) {
@@ -101,7 +113,7 @@ export class EditingNotesHandlers {
             const result = await this.db.query(query, params);
 
             return {
-                chapter_id,
+                ...(scene_id ? { scene_id } : { chapter_id }),
                 notes: result.rows
             };
         } catch (error) {
@@ -114,11 +126,12 @@ export class EditingNotesHandlers {
             const { book_id, before_chapter_number } = args;
 
             const query = `
-                SELECT en.id AS note_id, en.chapter_id, c.chapter_number,
+                SELECT en.id AS note_id, c.id AS chapter_id, c.chapter_number,
                        en.draft_number, en.line_quote, en.reason,
                        en.suggested_fix, en.lesson, en.updated_at
                 FROM editing_notes en
-                JOIN chapters c ON c.id = en.chapter_id
+                LEFT JOIN chapter_scenes cs ON cs.id = en.scene_id
+                JOIN chapters c ON c.id = COALESCE(en.chapter_id, cs.chapter_id)
                 WHERE c.book_id = $1
                   AND c.chapter_number < $2
                   AND en.status = 'applied'

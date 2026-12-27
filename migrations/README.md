@@ -51,4 +51,5 @@ psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f migrations/023_npe_tables.sql
 - Migrations check the `migrations` table to avoid duplicate application
 - The `init.sql` file includes all migrations for new database installations
 - These standalone files are for updating existing databases
+- **067_scene_database_home.sql** - A database home for a scene with no chapter yet. `chapter_scenes.chapter_id` may be empty (linked from the outline scene by `outline_works.scene_id`); ghost drafts, takes and plans go in `chapter_drafts`; scene notes in `editing_notes`; the per-scene switch is `outline_works.in_database`; only parts, picks, checks, reports and the video script get new tables (`scene_documents` + append-only `scene_document_versions`). Additive. All reachable on the outline server (:3013). Back up before applying.
 - **066_widen_world_text_columns.sql** - (mws-mq9) Changes no schema; kept so the filename stays recorded. `world_elements.rarity` and `organizations.status` are VARCHAR(50). World-server create/update handlers reject over-long strings up front with `field: N characters, limit M` (src/shared/field-validation.js).

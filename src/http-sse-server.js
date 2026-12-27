@@ -420,7 +420,7 @@ function createServerEndpoint(serverConfig) {
 
     // Direct API endpoint for tool calls (without SSE session)
     // This endpoint is designed for simple HTTP clients like Electron apps
-    app.post('/api/tool-call', express.json(), async (req, res) => {
+    app.post('/api/tool-call', express.json({ limit: '10mb' }), async (req, res) => {
         console.error(`[${name}] Direct API tool call request`);
 
         try {
