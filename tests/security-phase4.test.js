@@ -96,7 +96,7 @@ describe('Phase 4: Security Controls & Audit Logging', () => {
         it('should allow WRITE operations on writable tables', () => {
             expect(() => AccessControl.validateTableAccess('books', 'WRITE')).not.toThrow();
             expect(() => AccessControl.validateTableAccess('characters', 'INSERT')).not.toThrow();
-            expect(() => AccessControl.validateTableAccess('scenes', 'UPDATE')).not.toThrow();
+            expect(() => AccessControl.validateTableAccess('chapters', 'UPDATE')).not.toThrow();
         });
 
         it('should deny WRITE operations on read-only tables', () => {
@@ -108,7 +108,7 @@ describe('Phase 4: Security Controls & Audit Logging', () => {
 
         it('should allow DELETE operations on deletable tables', () => {
             expect(() => AccessControl.validateTableAccess('books', 'DELETE')).not.toThrow();
-            expect(() => AccessControl.validateTableAccess('scenes', 'DELETE')).not.toThrow();
+            expect(() => AccessControl.validateTableAccess('chapters', 'DELETE')).not.toThrow();
         });
 
         it('should deny DELETE operations on non-deletable tables', () => {
@@ -143,7 +143,7 @@ describe('Phase 4: Security Controls & Audit Logging', () => {
         it('should support batch operation access control', () => {
             expect(() => AccessControl.validateTableAccess('books', 'BATCH_INSERT')).not.toThrow();
             expect(() => AccessControl.validateTableAccess('characters', 'BATCH_UPDATE')).not.toThrow();
-            expect(() => AccessControl.validateTableAccess('scenes', 'BATCH_DELETE')).not.toThrow();
+            expect(() => AccessControl.validateTableAccess('chapters', 'BATCH_DELETE')).not.toThrow();
         });
     });
 
@@ -269,7 +269,7 @@ describe('Phase 4: Security Controls & Audit Logging', () => {
         });
 
         it('should validate read-only table enforcement', () => {
-            const readOnlyTables = ['genres', 'lookup_values', 'audit_logs'];
+            const readOnlyTables = ['genres', 'audit_logs'];
 
             readOnlyTables.forEach(table => {
                 expect(() => SecurityValidator.validateNotReadOnly(table, 'modify'))
@@ -283,7 +283,7 @@ describe('Phase 4: Security Controls & Audit Logging', () => {
         it('should correctly identify tables that support soft delete', () => {
             // Tables with soft delete
             expect(SecurityValidator.supportsSoftDelete('characters')).toBe(true);
-            expect(SecurityValidator.supportsSoftDelete('scenes')).toBe(true);
+            expect(SecurityValidator.supportsSoftDelete('chapters')).toBe(true);
 
             // Tables without soft delete
             expect(SecurityValidator.supportsSoftDelete('genres')).toBe(false);

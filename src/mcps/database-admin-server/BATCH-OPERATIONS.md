@@ -39,11 +39,11 @@ This document describes the Phase 2 implementation of batch database operations 
 **Example:**
 ```javascript
 const result = await mcpServer.callTool("db_batch_insert", {
-  table: "scenes",
+  table: "chapters",
   records: [
-    { chapter_id: 10, scene_number: 1, description: "Opening" },
-    { chapter_id: 10, scene_number: 2, description: "Conflict" },
-    { chapter_id: 10, scene_number: 3, description: "Resolution" }
+    { book_id: 10, chapter_number: 1, title: "Opening" },
+    { book_id: 10, chapter_number: 2, title: "Conflict" },
+    { book_id: 10, chapter_number: 3, title: "Resolution" }
   ]
 });
 // Returns: {success: true, insertedIds: [101, 102, 103], insertedCount: 3}
@@ -263,19 +263,19 @@ All success criteria from Issue #35 have been met:
 ### AI Assistant Usage
 
 ```
-User: "Insert 50 new scenes for chapter 10"
+User: "Insert 50 new chapters for book 10"
 
 Assistant uses db_batch_insert:
 {
-  table: "scenes",
+  table: "chapters",
   records: [
-    { chapter_id: 10, scene_number: 1, ... },
-    { chapter_id: 10, scene_number: 2, ... },
+    { book_id: 10, chapter_number: 1, ... },
+    { book_id: 10, chapter_number: 2, ... },
     ...
   ]
 }
 
-All 50 scenes inserted atomically, or none if any fails.
+All 50 chapters inserted atomically, or none if any fails.
 ```
 
 ### Bulk Status Update
@@ -299,11 +299,11 @@ All chapters updated in one transaction.
 ### Cleanup Operation
 
 ```
-User: "Delete all draft scenes from abandoned books"
+User: "Delete all draft chapters from abandoned books"
 
 Assistant uses db_batch_delete:
 {
-  table: "scenes",
+  table: "chapters",
   conditions: [
     { book_id: 123, status: "draft" },
     { book_id: 456, status: "draft" }
@@ -311,7 +311,7 @@ Assistant uses db_batch_delete:
   soft_delete: true
 }
 
-All matching scenes soft-deleted atomically.
+All matching chapters soft-deleted atomically.
 ```
 
 ## Next Steps

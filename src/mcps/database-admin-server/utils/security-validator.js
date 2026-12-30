@@ -13,13 +13,10 @@ export const WHITELIST = {
     series: ['id', 'title', 'author_id', 'description', 'start_year', 'status', 'created_at', 'updated_at'],
     books: ['id', 'series_id', 'title', 'description', 'publication_year', 'status', 'book_number', 'created_at', 'updated_at'],
     chapters: ['id', 'book_id', 'chapter_number', 'title', 'content', 'word_count', 'status', 'created_at', 'updated_at'],
-    scenes: ['id', 'chapter_id', 'scene_number', 'title', 'content', 'word_count', 'pov_character_id', 'location_id', 'created_at', 'updated_at'],
 
     // Character management
     characters: ['id', 'series_id', 'name', 'role', 'description', 'appearance', 'personality', 'backstory', 'goals', 'created_at', 'updated_at'],
     character_arcs: ['id', 'character_id', 'book_id', 'arc_name', 'arc_description', 'starting_state', 'ending_state', 'key_events', 'growth_areas', 'created_at', 'updated_at'],
-    character_relationships: ['id', 'character_id', 'related_character_id', 'relationship_type', 'description', 'status', 'created_at', 'updated_at'],
-    character_timeline_events: ['id', 'character_id', 'event_date', 'event_type', 'description', 'chapter_id', 'created_at', 'updated_at'],
     character_knowledge: ['id', 'character_id', 'knowledge_type', 'description', 'acquired_chapter_id', 'created_at', 'updated_at'],
 
     // World building
@@ -33,17 +30,13 @@ export const WHITELIST = {
 
     // Metadata and lookup tables
     genres: ['id', 'genre_name', 'description', 'parent_genre_id'],
-    lookup_values: ['id', 'lookup_type', 'value', 'display_order', 'is_active'],
 
     // Junction tables
     series_genres: ['series_id', 'genre_id'],
     book_genres: ['book_id', 'genre_id'],
-    book_tropes: ['book_id', 'trope_id', 'prominence'],
-    character_scenes: ['character_id', 'scene_id', 'role'],
 
     // Session and export tables
     writing_sessions: ['id', 'book_id', 'chapter_id', 'session_date', 'words_written', 'notes', 'created_at'],
-    exports: ['id', 'book_id', 'export_format', 'file_path', 'status', 'created_at', 'updated_at'],
 
     // Security and audit tables
     audit_logs: ['id', 'timestamp', 'operation', 'table_name', 'record_id', 'user_id', 'client_info', 'changes', 'success', 'error_message', 'execution_time_ms', 'query_hash'],
@@ -82,7 +75,6 @@ export const WHITELIST = {
  */
 export const SOFT_DELETE_TABLES = new Set([
     'chapters',
-    'scenes',
     'characters',
     'locations',
     'world_elements',
@@ -95,7 +87,6 @@ export const SOFT_DELETE_TABLES = new Set([
  */
 export const READ_ONLY_TABLES = new Set([
     'genres',
-    'lookup_values',
     'audit_logs'  // Audit logs can only be written by the audit logger
 ]);
 

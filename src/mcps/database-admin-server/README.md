@@ -184,11 +184,10 @@ curl -s -X POST localhost:3010/api/tool-call -H "content-type: application/json"
 ### Whitelisted Tables
 
 **Core Entities:**
-- `authors`, `series`, `books`, `chapters`, `scenes`
+- `authors`, `series`, `books`, `chapters`
 
 **Character Management:**
-- `characters`, `character_arcs`, `character_relationships`
-- `character_timeline_events`, `character_knowledge`
+- `characters`, `character_arcs`, `character_knowledge`
 
 **World Building:**
 - `locations`, `world_elements`, `organizations`
@@ -197,19 +196,21 @@ curl -s -X POST localhost:3010/api/tool-call -H "content-type: application/json"
 - `plot_threads`, `tropes`
 
 **Metadata:**
-- `genres` (read-only), `lookup_values` (read-only)
+- `genres` (read-only)
 
 **Junction Tables:**
-- `series_genres`, `book_genres`, `book_tropes`, `character_scenes`
+- `series_genres`, `book_genres`
 
 **Operations:**
-- `writing_sessions`, `exports`
+- `writing_sessions`
+
+There is no scenes table. Scenes are stored in chapter_scenes, which these
+tools cannot reach; use the scene tools.
 
 ### Soft Delete Support
 
 Tables with `deleted_at` column support soft deletion:
-- `books`, `chapters`, `scenes`
-- `characters`, `character_arcs`
+- `chapters`, `characters`
 - `locations`, `world_elements`, `organizations`
 - `plot_threads`
 

@@ -73,21 +73,21 @@ The Access Control system (`utils/access-control.js`) implements table-level per
 
 #### READ Permission
 Tables that can be queried:
-- All core tables (books, chapters, scenes, etc.)
+- All core tables (books, chapters, etc.)
 - All character tables
 - All world-building tables
 - Audit logs (for compliance)
 
 #### WRITE Permission
 Tables that can be modified (INSERT/UPDATE):
-- Core content tables (books, chapters, scenes)
+- Core content tables (books, chapters)
 - Character management tables
 - World-building tables
-- **Excluded**: genres, lookup_values, audit_logs
+- **Excluded**: genres, audit_logs
 
 #### DELETE Permission
 Tables that support deletion:
-- Content tables (books, chapters, scenes)
+- Content tables (books, chapters)
 - Character data
 - User-generated content
 - **Excluded**: Core reference data, authors, series

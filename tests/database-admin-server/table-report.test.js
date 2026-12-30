@@ -5,6 +5,7 @@ import assert from 'node:assert';
 import { sqlUse, codeUse, loadServerCode, loadCreators, REPO_ROOT } from '../../src/mcps/database-admin-server/utils/table-usage.js';
 import { TableReportHandlers } from '../../src/mcps/database-admin-server/handlers/table-report-handlers.js';
 import { loadNamedTables, readmeTables } from '../../src/mcps/database-admin-server/utils/named-tables.js';
+import { ACCESS_CONTROL } from '../../src/mcps/database-admin-server/utils/access-control.js';
 import { words } from '../../src/mcps/database-admin-server/utils/table-matching.js';
 import { pgUrl, createThrowawayDb } from '../helpers/throwaway-db.js';
 
@@ -56,9 +57,18 @@ describe('names and words', () => {
     it('collects the hand-listed names with where each is listed', () => {
         const { names, unread } = loadNamedTables(REPO_ROOT);
         assert.deepStrictEqual(unread, []);
-        const entry = names.find(n => n.name === 'character_timeline_events');
+        const entry = names.find(n => n.name === 'character_knowledge');
         assert.ok(entry.named_in.some(w => w.startsWith('utils/access-control.js')));
         assert.ok(entry.named_in.includes('README.md (Whitelisted Tables)'));
+    });
+
+    it('lists no table that no migration creates, apart from the blocked names', () => {
+        const { creators } = loadCreators();
+        const blocked = [...ACCESS_CONTROL.restricted, ...ACCESS_CONTROL.adminOnly];
+        const missing = loadNamedTables(REPO_ROOT).names
+            .map(n => n.name)
+            .filter(n => !blocked.includes(n) && !creators.has(n.includes('.') ? n : `public.${n}`));
+        assert.deepStrictEqual(missing, []);
     });
 });
 
@@ -128,8 +138,8 @@ describe('db_report_all_tables', { skip: !pgUrl && 'MWS_TEST_PG_URL not set (no 
 
     it('reports names listed in code that have no table', () => {
         const missing = report.summary.named_in_code_no_such_table.map(n => n.name);
-        assert.ok(missing.includes('character_timeline_events'));
-        assert.ok(missing.includes('exports'));
+        assert.ok(missing.includes('users'));
+        assert.ok(missing.includes('system_settings'));
         assert.ok(!missing.includes('authors'));
         for (const name of missing) assert.ok(!byName.has(name), name);
     });
