@@ -9,12 +9,12 @@
 export const ACCESS_CONTROL = {
     // Tables that allow READ operations
     read: [
-        'authors', 'series', 'books', 'chapters', 'scenes',
-        'characters', 'character_arcs', 'character_relationships', 'character_timeline_events', 'character_knowledge',
+        'authors', 'series', 'books', 'chapters',
+        'characters', 'character_arcs', 'character_knowledge',
         'locations', 'world_elements', 'organizations',
-        'plot_threads', 'tropes', 'genres', 'lookup_values',
-        'series_genres', 'book_genres', 'book_tropes', 'character_scenes',
-        'writing_sessions', 'exports',
+        'plot_threads', 'tropes', 'genres',
+        'series_genres', 'book_genres',
+        'writing_sessions',
         'projects',  // Project folder references
         'audit_logs',  // Audit logs can be read for compliance
         'migrations',  // Migration tracking
@@ -30,12 +30,12 @@ export const ACCESS_CONTROL = {
 
     // Tables that allow WRITE operations (INSERT/UPDATE)
     write: [
-        'authors', 'series', 'books', 'chapters', 'scenes',
-        'characters', 'character_arcs', 'character_relationships', 'character_timeline_events', 'character_knowledge',
+        'authors', 'series', 'books', 'chapters',
+        'characters', 'character_arcs', 'character_knowledge',
         'locations', 'world_elements', 'organizations',
         'plot_threads',
-        'series_genres', 'book_genres', 'book_tropes', 'character_scenes',
-        'writing_sessions', 'exports',
+        'series_genres', 'book_genres',
+        'writing_sessions',
         'projects',  // Project folder references
         // NPE tables
         'npe_causality_chains', 'npe_causal_links', 'npe_character_decisions', 'npe_scene_validation',
@@ -49,12 +49,12 @@ export const ACCESS_CONTROL = {
 
     // Tables that allow DELETE operations
     delete: [
-        'books', 'chapters', 'scenes',
-        'characters', 'character_arcs', 'character_relationships', 'character_timeline_events', 'character_knowledge',
+        'books', 'chapters',
+        'characters', 'character_arcs', 'character_knowledge',
         'locations', 'world_elements', 'organizations',
         'plot_threads',
-        'series_genres', 'book_genres', 'book_tropes', 'character_scenes',
-        'writing_sessions', 'exports',
+        'series_genres', 'book_genres',
+        'writing_sessions',
         'projects',  // Project folder references
         // NPE tables
         'npe_causality_chains', 'npe_causal_links', 'npe_character_decisions', 'npe_scene_validation',
